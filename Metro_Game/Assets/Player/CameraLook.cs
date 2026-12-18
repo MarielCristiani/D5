@@ -6,7 +6,11 @@ public class CameraLook : MonoBehaviour
     [SerializeField] private float MinLookDist;              // Límite izquierdo en grados
     [SerializeField] private float MaxLookDist;              // Límite derecho en grados
 
-    float camlookDistance; // Ángulo horizontal actual de la cámara
+    [SerializeField] private float anguloAtras = 180f;       // Ángulo para mirar atrás
+    [SerializeField] private float velocidadGiro = 10f;      // Qué tan rápido gira con Espacio
+
+    float camlookDistance;     // Ángulo horizontal actual de la cámara
+    bool mirandoAtras = false; // Saber si estás viendo atrás o al frente
 
     void Start()
     {
@@ -15,10 +19,26 @@ public class CameraLook : MonoBehaviour
 
     void Update()
     {
-        // Suma el movimiento del mouse y lo limita entre el mínimo y máximo
-        camlookDistance = Mathf.Clamp(camlookDistance + Input.GetAxis("Mouse X") * CameraSensitivity, MinLookDist, MaxLookDist);
+        // Si presionas Espacio, cambia entre mirar atrás y mirar al frente
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            mirandoAtras = !mirandoAtras;
+        }
 
-        // Aplica la rotación horizontal (eje Y) a la cámara
-        transform.localRotation = Quaternion.Euler(0f, camlookDistance, 0f);
+        if (mirandoAtras)
+        {
+            // Gira suavemente hacia el ángulo de atrás (180°)
+            Quaternion rotacionAtras = Quaternion.Euler(0f, anguloAtras, 0f);
+            transform.localRotation = Quaternion.Slerp(transform.localRotation, rotacionAtras, velocidadGiro * Time.deltaTime);
+        }
+        else
+        {
+            // Suma el movimiento del mouse y lo limita entre el mínimo y máximo
+            camlookDistance = Mathf.Clamp(camlookDistance + Input.GetAxis("Mouse X") * CameraSensitivity, MinLookDist, MaxLookDist);
+
+            // Regresa suavemente al ángulo del frente que tenías con el mouse
+            Quaternion rotacionFrente = Quaternion.Euler(0f, camlookDistance, 0f);
+            transform.localRotation = Quaternion.Slerp(transform.localRotation, rotacionFrente, velocidadGiro * Time.deltaTime);
+        }
     }
 }
